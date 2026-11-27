@@ -1,0 +1,263 @@
+<!doctype html>
+
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pixel Art Generator</title>
+
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #111;
+        color: #fff;
+        font-family: system-ui, sans-serif;
+      }
+
+      .container {
+        width: min(95vw, 1200px);
+        text-align: center;
+      }
+
+      h1 {
+        margin-bottom: 24px;
+      }
+
+      #pixelitcanvas {
+        display: block;
+        max-width: 100%;
+        height: auto;
+        margin: 0 auto 24px;
+
+        /* Makes the pixels stay crisp when enlarged */
+        image-rendering: pixelated;
+        image-rendering: crisp-edges;
+
+        background: #222;
+      }
+
+      button {
+        border: 0;
+        padding: 10px 18px;
+        border-radius: 6px;
+        background: #fff;
+        color: #111;
+        cursor: pointer;
+        font-size: 15px;
+      }
+
+      button:hover {
+        background: #ddd;
+      }
+
+      #sourceImage {
+        display: none;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <h1>Pixel Art</h1>
+
+      ```
+      <img id="sourceImage" src="assets/image.jpg" alt="Source image" />
+
+      <!-- Pixel It renders the result here -->
+      <canvas id="pixelitcanvas"></canvas>
+
+      <button id="saveButton">Download Pixel Art</button>
+      ```
+    </div>
+
+    <!-- Pixel It -->
+
+    <script src="pixelit.js"></script>
+
+    <script>
+      /*
+       * ================================
+       * CONFIGURATION
+       * ================================
+       */
+
+      // HARD-CODED SCALE 0 to 50
+      // Replace this with your desired scale
+      const SCALE = 5;
+
+      // HARD-CODED COLOR PALETTE
+      //
+      // Each color is:
+      // [RED, GREEN, BLUE]
+      //
+      // Replace these with your own colors.
+      const PALETTE = [
+        [255, 255, 255], //white
+        [194, 71, 66], //1
+        [185, 43, 27], //2
+        [205, 81, 58], //3
+        [128, 61, 38], //4
+        [203, 64, 33], //5
+        [218, 102, 32], //6
+        [220, 148, 6], //7
+        [218, 140, 12], //8
+        [219, 175, 7], //9
+        [220, 195, 0], //10
+        [221, 141, 139], //11
+        [215, 136, 108], //12
+        [209, 158, 142], //13
+        [55, 47, 36], //14
+        [106, 59, 46], //15
+        [107, 64, 43], //16
+        [112, 82, 48], //17
+        [158, 89, 34], //18
+        [157, 102, 62], //19
+        [180, 118, 75], //20
+        [189, 110, 32], //21
+        [106, 81, 36], //22
+        [188, 143, 39], //23
+        [161, 127, 22], //24
+        [179, 149, 103], //25
+        [181, 59, 112], //26
+        [154, 60, 98], //27
+        [190, 53, 77], //28
+        [128, 62, 57], //29
+        [145, 58, 54], //30
+        [154, 38, 30], //31
+        [197, 44, 49], //32
+        [159, 50, 45], //33
+        [177, 95, 121], //34
+        [218, 103, 102], //35
+        [228, 137, 147], //36
+        [68, 52, 44], //37
+        [54, 51, 43], //38
+        [99, 165, 149], //39
+        [148, 150, 137], //40
+        [81, 82, 79], //41
+        [144, 140, 121], //42
+        [83, 96, 80], //43
+        [122, 117, 94], //44
+        [146, 160, 141], //45
+        [125, 122, 110], //46
+        [129, 133, 129], //47
+        [180, 193, 175], //48
+        [191, 189, 176], //49
+        [91, 90, 82], //50
+        [40, 138, 143], //51
+        [0, 94, 149], //52
+        [103, 179, 182], //53
+        [39, 63, 145], //54
+        [74, 143, 49], //55
+        [137, 171, 30], //56
+        [82, 153, 45], //57
+        [121, 192, 116], //58
+        [86, 114, 49], //59
+        [70, 132, 51], //60
+        [103, 127, 30], //61
+        [98, 149, 128], //62
+        [118, 120, 31], //63
+        [32, 128, 170], //64
+        [86, 113, 121], //65
+        [40, 106, 170], //66
+        [55, 115, 136], //67
+        [10, 121, 143], //68
+        [19, 146, 151], //69
+        [39, 86, 107], //70
+        [6, 75, 153], //71
+        [67, 104, 184], //72
+        [38, 55, 143], //73
+        [158, 199, 140], //74
+        [36, 57, 102], //75
+        [117, 79, 159], //76
+        [149, 129, 160], //77
+        [111, 87, 175], //78
+        [200, 120, 155], //79
+        [157, 69, 166], //80
+        [116, 67, 160], //81
+        [121, 74, 130], //82
+        [43, 46, 97], //83
+        [87, 66, 162], //84
+        [49, 49, 50], //85
+        [39, 40, 42], //86
+        [52, 52, 52], //87
+        [102, 100, 153], //88
+        [11, 130, 109], //89
+        [69, 171, 150], //90
+        [42, 151, 126], //91
+        [79, 121, 91], //92
+        [23, 116, 60], //93
+        [30, 90, 81], //94
+        [28, 91, 58], //95
+        [6, 114, 86], //96
+        [27, 62, 51], //97
+        [5, 116, 84], //98
+        [27, 65, 62], //99
+        [35, 153, 128], //100
+      ];
+
+      /*
+       * ================================
+       * CREATE PIXEL IT INSTANCE
+       * ================================
+       */
+
+      const sourceImage = document.getElementById("sourceImage");
+      const canvas = document.getElementById("pixelitcanvas");
+
+      const pixelitInstance = new pixelit({
+        from: sourceImage,
+        to: canvas,
+        scale: SCALE,
+        palette: PALETTE,
+      });
+
+      /*
+       * ================================
+       * GENERATE PIXEL ART
+       * ================================
+       *
+       * draw()
+       *   Loads the source image into the canvas.
+       *
+       * pixelate()
+       *   Creates the pixelated effect.
+       *
+       * convertPalette()
+       *   Restricts the resulting colors to PALETTE.
+       */
+
+      function generatePixelArt() {
+        pixelitInstance.draw().pixelate().convertPalette();
+      }
+
+      /*
+       * Wait for the hard-coded image to load
+       * before running Pixel It.
+       */
+
+      if (sourceImage.complete) {
+        generatePixelArt();
+      } else {
+        sourceImage.addEventListener("load", generatePixelArt);
+      }
+
+      /*
+       * ================================
+       * DOWNLOAD
+       * ================================
+       */
+
+      document.getElementById("saveButton").addEventListener("click", () => {
+        pixelitInstance.saveImage();
+      });
+    </script>
+  </body>
+</html>
